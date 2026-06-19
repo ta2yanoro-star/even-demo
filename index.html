@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EVEN G2 デモ</title>
+    <script src="https://cdn.even.com/sdk/even-hub-sdk.js"></script>
+    <style>
+        body { font-family: -apple-system, sans-serif; padding: 20px; background: #121212; color: #fff; text-align: center; }
+        h1 { font-size: 1.3rem; color: #00ff41; margin-bottom: 25px; }
+        .demo-box { background: #1e1e1e; border: 1px solid #333; padding: 15px; border-radius: 12px; margin-bottom: 15px; text-align: left; }
+        .company-name { font-size: 1.1rem; font-weight: bold; color: #fff; margin-bottom: 5px; }
+        .btn { display: block; w_ide: 100%; padding: 15px; background: #00ff41; color: #000; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+        .btn:active { background: #00cc33; }
+        .status { font-size: 0.8rem; color: #666; margin-top: 30px; }
+    </style>
+</head>
+<body>
+
+    <h1>EVEN G2 顧客表示デモ</h1>
+
+    <div class="demo-box">
+        <div class="company-name">1. 日置電機 株式会社</div>
+        <button class="btn" onclick="triggerDemo('hioki')">情報を表示</button>
+    </div>
+
+    <div class="demo-box">
+        <div class="company-name">2. 株式会社 アルバック</div>
+        <button class="btn" onclick="triggerDemo('ulvac')">情報を表示</button>
+    </div>
+
+    <div class="demo-box">
+        <div class="company-name">3. 四国電力 株式会社</div>
+        <button class="btn" onclick="triggerDemo('yonden')">情報を表示</button>
+    </div>
+
+    <div id="status" class="status">グラス接続待機中...</div>
+
+    <script>
+        const mockData = {
+            hioki: "【日置電機】\n状態: 新規アプローチ(製造部)\n関心: スマート工場・外観検査\n注意: 競合が計測ソリューション提案中\n次手: 最新のCPS事例集をメール送付",
+            ulvac: "【アルバック】\n状態: 既存・重要顧客\n前回: 2026年3月 半導体製造装置\nメモ: 次期ラインのスマート化を検討中\n次手: 個別技術セミナーの開催打診",
+            yonden: "【四国電力】\n状態: ナーチャリング中(インフラ)\n関心: 脱炭素・エネルギー管理\nメモ: 担当者変更あり。前任から引継中\n次手: 接点構築のため名刺交換を確実に"
+        };
+
+        const even = new EvenHub();
+        let timer = null;
+
+        even.on('ready', () => {
+            document.getElementById('status').innerText = "🟢 グラス接続完了！";
+        });
+
+        function triggerDemo(key) {
+            if (timer) clearTimeout(timer);
+
+            even.display.showText({
+                text: mockData[key],
+                fontSize: 20,
+                align: "left",
+                duration: 0
+            }).then(() => {
+                document.getElementById('status').innerText = `🟢 ${key} 表示中 (15秒後に自動消去)`;
+                timer = setTimeout(() => {
+                    even.display.clear();
+                    document.getElementById('status').innerText = "❌ 自動ロールダウン完了";
+                }, 15000);
+            });
+        }
+    </script>
+</body>
+</html>
